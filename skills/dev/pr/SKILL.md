@@ -1,87 +1,76 @@
 ---
 name: pr
-description: Open a pull request for the current branch with a short description in ASD-STE100 Simplified Technical English (Purpose, Key Changes, Testing, Proof). Use when user says "/pr", "make a PR", "open a PR", or wants to merge a piece of code.
+description: Open a pull request for the current branch with a short, clear description (Purpose, What Changed, Testing, Evidence) that proves the change works. Use when user says "/pr", "make a PR", "open a PR", or wants to merge a piece of code.
 argument-hint: "[auto]"
 ---
 
 # /pr
 
-Open a PR for the current branch. Description in STE. AS SHORT AS POSSIBLE.
-
-## Voice: ASD-STE100 Simplified Technical English
-
-Apply to title and all sections.
-
-- Max 20 words per sentence. Aim for less.
-- One topic per sentence.
-- Active voice. Present or simple past tense.
-- Imperative for instructions ("Run the tests.").
-- One word, one meaning. Same term for the same thing every time.
-- Use approved simple verbs: add, remove, change, make, use, show, do, get, set, put, start, stop, move, find, keep, give. Not "leverage", "utilize", "facilitate", "ensure", "refactor" when a simple verb works.
-- Articles ("the", "a") where they help clarity. No slang, no idioms, no filler.
-- Technical names (files, functions, flags) are allowed as-is, in backticks.
-- No em-dashes. No adverbs like "simply", "just", "basically".
-- If a sentence adds nothing, delete it.
+Open a PR for the current branch. Short, simple, and with proof that it works. Load the `plain-english` skill and follow it for the title, the body, and any commit message.
 
 ## Flow
 
-1. **Check state.** `git status`, current branch, default branch (`gh repo view --json defaultBranchRef`). If on the default branch, stop and ask for a branch name. If uncommitted changes exist, ask: commit them or leave them.
-2. **Read the diff.** `git log <base>..HEAD` and `git diff <base>...HEAD`. Read changed files where the diff is unclear. Never guess what the code does.
-3. **Find test evidence.** Look for tests added or changed in the diff. Run the project test command if it is fast and known. Use real results only. If no verification exists, say so in Testing. Never invent results.
-   **Get the proof.** Run the changed code on the final commit, with a real input. Capture the real output. See Proof. If /implement-feature gives you a proof, use it after you check that the code did not change after the run.
-4. **Push.** `git push -u origin <branch>` if the branch has no upstream or is ahead.
-5. **Draft.** Title: imperative, max 60 chars, STE. Body: template below.
-6. **Show the draft** to the user. Wait for approval or edits.
-7. **Create.** `gh pr create --title ... --body-file <tmp file>`. Return the PR URL.
+1. **Check state.** `git status`, current branch, default branch (`gh repo view --json defaultBranchRef`). On the default branch: stop and ask for a branch name. Uncommitted changes: ask whether to commit them or leave them.
+2. **Read the diff.** `git log <base>..HEAD` and `git diff <base>...HEAD`. Never guess what the code does.
+3. **Run the tests and the build.** Use real results only.
+4. **Get the evidence.** If a validation run gives you evidence, use it, but only if its commit is still HEAD. Otherwise make it now. See Evidence.
+5. **Draft** the title (imperative, max 60 characters) and the body from the template.
+6. **Show the draft** and wait for approval.
+7. **Push and create.** `git push -u origin <branch>`, upload the images, then `gh pr create --title ... --body-file <temp file>`. Return the URL.
 
-**`auto` argument** (from /implement-feature after all its Ship conditions hold): skip the uncommitted-changes question in step 1 and the approval wait in step 6. Print the draft, then create. Still stop on the default branch, a failed push, or a missing `gh` login.
+**`auto`** (from another skill): do not ask about uncommitted changes and do not wait for approval. Leave uncommitted changes out, and say so. Still stop on the default branch or a failed push.
+
+**No GitHub remote:** do not create a PR. Save the body as `pr.md` in the run folder if there is one, else print it. Say that no PR exists.
 
 ## Template
 
 ```markdown
 # Purpose
-<1-2 sentences. The problem and why this PR solves it.>
 
-# Key Changes
-- <HIGH IMPACT or LARGE changes only. One line each. Max ~5.>
+<1-2 sentences. Simple and clear: why this change is needed.>
+
+Closes #<issue>
+
+# What Changed
+
+- <2-3 bullets>
 
 # Testing
-- <How it was tested.>
-- <Verification: command run, result, count of tests passed, manual check done.>
 
-# Proof
-<One line: what ran, and on what.>
+- <`command`: result>
+- <build: result>
 
-**Run:** `<command that gives this result again>`
+# Evidence
 
-**Input**
-<the real input>
-
-**Output**
-<the real output, copied without change>
-
-**Does not prove:** <one line>
+<proof that the change works>
 ```
 
-## Proof
+- **Purpose**: the reason, not the code. Leave out the `Closes` line if there is no issue.
+- **What Changed**: leave out the whole section if Purpose already makes it obvious.
+- **Testing**: short bullets with real numbers, such as "`npm test`: 142 passed". Say what was not tested.
+- No other sections. Short sentences, plain words, no filler.
+- No requirement IDs such as `R1` anywhere. Describe the behavior.
+- End with the attribution line from the system reminder, if there is one.
 
-Every PR shows the actual change working, so a reviewer can see it in the PR.
+## Evidence
 
-- Run the real code, not a test double of it. Mock only an external boundary, and say so.
-- Copy the input and output from the run. Never write them by hand, and never edit them. STE does not apply to copied text.
-- Show the behavior that this PR changes. A test count or a link to a file is not proof.
-- Give the command that runs it again. If the run needs a temporary script, put the script in a collapsed `<details>` block.
-- Use 1 to 3 short examples. Cut long output with `[...]`, and say what you cut.
-- Remove keys, tokens, and private data.
-- A UI change also shows screenshots of the changed states. Take them headless. `gh` cannot upload images, so commit them to an orphan `pr-assets` branch under `<branch>/<name>.png`, push it, and embed each with its `https://raw.githubusercontent.com/<owner>/<repo>/pr-assets/<branch>/<name>.png` URL. Never put them on the PR branch. No screenshots for a UI change: do not create the PR.
-- A paid or third-party call needs the user's approval. In `auto` mode with no approval, use a local or free run, and say what it does not cover.
-- No runtime behavior to run, such as docs only: write `No runtime change.` and the reason.
-- If you cannot get a proof for a change in behavior, stop and tell the user. Do not create the PR. In the PR, never replace a missing proof with a claim.
+Every change has proof. No proof, no PR: stop and tell the user what is missing.
 
-## Rules
+**UI change**: screenshots of the same screen, data, and window size, taken headless.
 
-- Key Changes: skip small edits, renames, formatting, typo fixes, lockfile changes. If only one change matters, list one.
-- Testing: state the command and the result (e.g. "`npm test`: 142 pass, 0 fail."). Not "tested locally".
-- No extra sections. No headings beyond the four.
-- No restating the diff line by line.
-- End the body with the attribution line from the system reminder, if present.
+| Before | After |
+|---|---|
+| ![Before](<url>) | ![After](<url>) |
+
+One row per changed state. For a new screen with no before, write "Did not exist". For BEFORE, run the base commit from a temporary `git worktree`.
+
+`gh` cannot upload images. Run `${CLAUDE_SKILL_DIR}/scripts/upload-assets.sh <branch> <image>...`. It puts them on a separate `pr-assets` branch and prints the URLs. Never commit them to the PR branch.
+
+**API or contract change**: the JSON input and the JSON output, from a real call. Show the old output too if it changed.
+
+**Anything else**: the command and its real output, before and after where that shows the change. For a bug, show it failing, then fixed. For docs or config with no runtime effect, show the rendered or parsed result.
+
+- Run the real code on the final commit. Copy the output. Never write or edit it by hand. Mark cuts with `[...]`.
+- Remove tokens, keys, and private data.
+- 1 to 3 examples that show the behavior this PR changes. A test count is not evidence.
+- Ask before any paid or third-party call. In `auto`, do not make one.
