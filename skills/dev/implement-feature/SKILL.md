@@ -121,7 +121,7 @@ Conditions. All must be true:
   - /verify: PASS on all cases that ran. SKIP is OK. Each `Not verified` item has the user's approval and is in the PR. `Spec gaps` that affect this code: none.
   - /expert-review: no open Must fix findings, except findings rejected with a reason, or left open by the round limits and listed in the PR.
 - No test was changed, except tests that progress.md records as wrong against the spec.
-- You ran the final code on a real input and have the real output, for the Proof section of /pr. See that skill for the rules.
+- You ran the final code on a real input and have the real output, for the Evidence section of /pr. See that skill for the rules.
 
 Questions during the Build loop do not block Ship. If you are not sure, do not ship.
 
