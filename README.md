@@ -10,7 +10,9 @@ skills/
     <skill-name>/
       SKILL.md      # frontmatter (name, description) + instructions
       ...           # optional scripts, references, assets, examples
-install.sh          # symlinks each skill into ~/.claude/skills
+agents/
+  <name>.md       # subagents that skills start
+install.sh          # symlinks skills and agents into ~/.claude
 ```
 
 Groups are for organizing only. Claude Code sees a flat list: folder name = skill name = slash command, so names must be unique across groups.
@@ -22,9 +24,28 @@ git clone https://github.com/mAzurkovic/skills.git
 cd skills && ./install.sh
 ```
 
-Skills are symlinked, so editing them here updates Claude Code immediately. Existing non-symlink folders with the same name are backed up as `<name>.bak.<timestamp>`. Re-run after adding a new skill.
+Skills and agents are symlinked, so editing them here updates Claude Code immediately. Existing non-symlink folders with the same name are backed up as `<name>.bak.<timestamp>`. Re-run after adding a new skill or agent.
 
 ## Skills
+
+### factory
+
+One request in, one validated PR out: `/factory <issue | file.md>`.
+
+```
+input → spec → (design) → implement → find → verify findings → fix once → validate → PR
+```
+
+| Stage | Runs as | Does |
+|---|---|---|
+| Spec | `factory-spec`, using `/spec` | asks batched questions until nothing is ambiguous, posts requirements + spec as the issue description |
+| Design | `factory-designer` | short technical design, only for a complex spec |
+| Implement | `factory-implementor` | smallest complete change, tests, no comments |
+| Review | `factory-finder` → `factory-verifier` | one pass: flag issues, then accept only the legitimate ones for the implementor to fix |
+| Validate | `factory-validator` | runs the real project against each requirement and keeps proof |
+| PR | `/pr` | opens the PR with the evidence |
+
+Working files go in `.factory/<issue>/` in the target repo and are never committed. `/spec` and `/pr` also work on their own. Every stage writes by the rules in `plain-english`.
 
 ### dev
 
@@ -39,7 +60,7 @@ Large projects: `/to-brd` → `/to-design` → `/to-milestones` splits the desig
 | `/to-milestones` | large `design.md` | `milestones.md` |
 | `/to-tasks` | `design.md` | `tasks.md` |
 | `/implement-feature` | `tasks.md` | code + tests, 100% coverage on changes |
-| `/pr` | branch diff vs default branch | GitHub PR, description in Simplified Technical English |
+| `/pr` | branch diff vs default branch | GitHub PR: Purpose, What Changed, Testing, Evidence |
 | `/verify` | spec + running system | pass or fail per case, from a real deploy and call |
 | `/expert-review` | uncommitted changes, branch, or PR | numbered findings: bugs, risks, idiom, lean |
 
